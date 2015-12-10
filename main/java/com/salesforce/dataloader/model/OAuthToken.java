@@ -43,7 +43,7 @@ public class OAuthToken {
         return issuedAt;
     }
 
-    public void setIssuedAt(int issuedAt) {
+    public void setIssuedAt(long issuedAt) {
         this.issuedAt = issuedAt;
     }
 
