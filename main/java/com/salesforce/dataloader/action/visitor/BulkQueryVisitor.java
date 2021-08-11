@@ -27,14 +27,10 @@
 package com.salesforce.dataloader.action.visitor;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
-import java.util.List;
 
 import com.salesforce.dataloader.action.progress.ILoaderProgress;
 import com.salesforce.dataloader.config.Config;
@@ -43,12 +39,9 @@ import com.salesforce.dataloader.dao.DataWriter;
 import com.salesforce.dataloader.exception.DataAccessObjectException;
 import com.salesforce.dataloader.exception.ExtractException;
 import com.salesforce.dataloader.exception.OperationException;
-import com.salesforce.dataloader.model.Row;
 import com.sforce.async.AsyncApiException;
 import com.sforce.async.BatchInfo;
 import com.sforce.async.BatchStateEnum;
-import com.sforce.async.CSVReader;
-import com.sforce.async.JobInfo;
 import com.sforce.async.QueryResultList;
 
 /**
@@ -57,10 +50,9 @@ import com.sforce.async.QueryResultList;
  * @author Colin Jarvis
  * @since 21.0
  */
-public class BulkQueryVisitor extends AbstractQueryVisitor {
+public class BulkQueryVisitor extends AbstractBulkQueryVisitor {
 
     private BatchInfo[] batches;
-    private String jobId;
 
     public BulkQueryVisitor(Controller controller, ILoaderProgress monitor, DataWriter queryWriter,
             DataWriter successWriter, DataWriter errorWriter) {
@@ -72,7 +64,6 @@ public class BulkQueryVisitor extends AbstractQueryVisitor {
         final BulkApiVisitorUtil jobUtil = new BulkApiVisitorUtil(getController(), getProgressMonitor(),
                 getRateCalculator(), false);
         jobUtil.createJob();
-        this.jobId = jobUtil.getJobId();
         try {
             jobUtil.createBatch(new ByteArrayInputStream(soql.getBytes(Config.BULK_API_ENCODING)));
         } catch (final UnsupportedEncodingException e) {
@@ -87,13 +78,8 @@ public class BulkQueryVisitor extends AbstractQueryVisitor {
 
     @Override
     protected void writeExtraction() throws AsyncApiException, ExtractException, DataAccessObjectException {
-        if (this.getConfig().getBoolean(Config.ENABLE_BULK_V2_QUERY)) {
-            writeExtractionForBulkV2();
-        } else {
-            // bulk v1
-            for (BatchInfo b : this.batches) {
-                writeExtractionForBatch(b);
-            }
+        for (BatchInfo b : this.batches) {
+            writeExtractionForBatch(b);
         }
     }
     private void writeExtractionForBatch(BatchInfo batch) throws AsyncApiException, ExtractException, DataAccessObjectException {
@@ -113,73 +99,4 @@ public class BulkQueryVisitor extends AbstractQueryVisitor {
             }
         }
     }
-    
-    protected void writeExtractionForBulkV2() throws AsyncApiException, ExtractException, DataAccessObjectException {
-        BulkV2Connection v2Conn = getController().getBulkV2Client().getClient();
-        try {
-            InputStream serverResultStream = v2Conn.getQueryResultStream(this.jobId, "");
-            writeExtractionForServerStream(serverResultStream);
-            String locator = v2Conn.getQueryLocator();
-            while (!"null".equalsIgnoreCase(locator)) {
-                serverResultStream = v2Conn.getQueryResultStream(this.jobId, locator);
-                writeExtractionForServerStream(serverResultStream);
-                locator = v2Conn.getQueryLocator();
-            }
-        }   catch (final IOException e) {
-            throw new ExtractException(e);
-        }
-    }
-    
-    private void writeExtractionForServerStream(InputStream serverResultStream) throws IOException, DataAccessObjectException {
-        File bufferingFile = null;
-        final boolean bufferResults = getConfig().getBoolean(Config.BUFFER_UNPROCESSED_BULK_QUERY_RESULTS);
-        OutputStream bufferingFileWriter = null;
-
-        InputStream resultStream = serverResultStream; //read directly from server by default
-        try {
-            if (bufferResults) {
-                //temp csv
-                bufferingFile = File.createTempFile("sdl", ".csv");
-                String bufferingFilePath = bufferingFile.getAbsolutePath();
-                getLogger().info("Downloading result chunk to " + bufferingFilePath);
-                
-                //download results into the buffering file
-                int bytesRead;
-                byte[] buffer = new byte[8 * 1024];
-                bufferingFileWriter = new FileOutputStream(bufferingFile);
-                while ((bytesRead = resultStream.read(buffer)) != -1) {
-                    bufferingFileWriter.write(buffer, 0, bytesRead);
-                }
-                bufferingFileWriter.close();
-                serverResultStream.close();
-                
-                //stream from csv file
-                resultStream = new FileInputStream(new File(bufferingFilePath));
-            }
-            try {
-                final CSVReader rdr = new CSVReader(resultStream, Config.BULK_API_ENCODING);
-                rdr.setMaxCharsInFile(Integer.MAX_VALUE);
-                rdr.setMaxRowsInFile(Integer.MAX_VALUE);
-                List<String> headers;
-                headers = rdr.nextRecord();
-                List<String> csvRow;
-                while ((csvRow = rdr.nextRecord()) != null) {
-                    final StringBuilder id = new StringBuilder();
-                    final Row daoRow = getDaoRow(headers, csvRow, id);
-                    addResultRow(daoRow, id.toString());
-                }
-            } finally {
-                resultStream.close();
-            }
-        } finally {
-            if (bufferingFile != null) {
-                bufferingFile.delete();
-            }
-        }
-    }
-
-    private Row getDaoRow(List<String> headers, List<String> csvRow, StringBuilder id) {
-        return getMapper().mapCsvRowSfdcToLocal(headers, csvRow, id);
-    }
-
 }
