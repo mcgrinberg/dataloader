@@ -3,4 +3,4 @@
 Name=Name
 NumEmployees = NumberOfEmployees
 "Aerospace"=Industry
-"California"=BillingState, ShippingState
+state=BillingState, ShippingState
