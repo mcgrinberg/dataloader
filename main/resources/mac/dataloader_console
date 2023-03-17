@@ -1,0 +1,6 @@
+#!/bin/bash
+DL_INSTALL_ROOT="$(dirname "$(readlink -f "$0")")"
+source ${DL_INSTALL_ROOT}/util/util.sh
+
+checkJavaVersion
+java -cp "${DL_INSTALL_ROOT}/*" com.salesforce.dataloader.process.DataLoaderRunner $@
