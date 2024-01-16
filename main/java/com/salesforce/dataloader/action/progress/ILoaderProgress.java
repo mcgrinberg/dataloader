@@ -38,4 +38,6 @@ public interface ILoaderProgress {
     String getMessage();
     void setNumberBatchesTotal(int numberBatchesTotal);
     int getNumberBatchesTotal();
+    void setNumberRowsWithError(int rowsWithError);
+    int getNumberRowsWithError();
 }
