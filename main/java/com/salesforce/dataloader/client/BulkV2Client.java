@@ -78,12 +78,6 @@ public class BulkV2Client extends ClientBase<BulkV2Connection> {
     }
     
     protected static String getServicePath() {
-        String[] pathPartArray = BULKV2_ENDPOINT_PATH.split("\\/");
-        pathPartArray[pathPartArray.length-2] = "v" + getAPIVersion();
-        StringBuffer buf = new StringBuffer();
-        for (int i = 0; i < pathPartArray.length; i++) {
-            buf.append(pathPartArray[i] + "/");
-        }
-        return buf.toString();
+        return  "/services/data/v" + getAPIVersionForTheSession() + "/jobs/";
     }
 }
