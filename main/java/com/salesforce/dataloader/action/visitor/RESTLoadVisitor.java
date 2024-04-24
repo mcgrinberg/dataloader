@@ -32,6 +32,7 @@ import org.apache.commons.beanutils.DynaBean;
 
 import com.salesforce.dataloader.action.progress.ILoaderProgress;
 import com.salesforce.dataloader.client.PartnerClient;
+import com.salesforce.dataloader.client.RESTClient;
 import com.salesforce.dataloader.controller.Controller;
 import com.salesforce.dataloader.dao.DataWriter;
 import com.salesforce.dataloader.exception.DataAccessObjectException;
@@ -39,7 +40,7 @@ import com.salesforce.dataloader.exception.OperationException;
 import com.sforce.soap.partner.fault.ApiFault;
 import com.sforce.ws.ConnectionException;
 
-public class RESTLoadVisitor extends DAOLoadVisitor {
+public abstract class RESTLoadVisitor extends DAOLoadVisitor {
 
     public RESTLoadVisitor(Controller controller, ILoaderProgress monitor, DataWriter successWriter,
             DataWriter errorWriter) {
@@ -50,7 +51,7 @@ public class RESTLoadVisitor extends DAOLoadVisitor {
         Object[] results = null;
         setHeaders();
         try {
-            results = executeClientAction(getController().getPartnerClient(), dynaArray);
+            results = executeClientAction(getController().getRESTClient(), dynaArray);
         } catch (ApiFault e) {
             handleException(e);
         } catch (ConnectionException e) {
@@ -82,10 +83,14 @@ public class RESTLoadVisitor extends DAOLoadVisitor {
         // TODO Auto-generated method stub
         
     }
-
-    private Object[] executeClientAction(PartnerClient partnerClient, List<DynaBean> dynaArray) throws ConnectionException {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
+    
+    /**
+     * This method performs the actual client action. It must be implemented by all subclasses. It returns an object[]
+     * because of saveResult[] and deleteResult[], while do the exact same thing, are two different classes without
+     * common inheritance. And we're stuck with it for legacy reasons.
+     * 
+     * @throws ConnectionException
+     */
+    protected abstract Object[] executeClientAction(RESTClient client, List<DynaBean> data)
+            throws ConnectionException;
 }
