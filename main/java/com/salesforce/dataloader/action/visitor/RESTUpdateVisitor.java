@@ -31,7 +31,7 @@ import java.util.List;
 import org.apache.commons.beanutils.DynaBean;
 
 import com.salesforce.dataloader.action.progress.ILoaderProgress;
-import com.salesforce.dataloader.client.RESTClient;
+import com.salesforce.dataloader.client.CompositeRESTClient;
 import com.salesforce.dataloader.controller.Controller;
 import com.salesforce.dataloader.dao.DataWriter;
 import com.sforce.ws.ConnectionException;
@@ -43,7 +43,7 @@ public class RESTUpdateVisitor extends RESTLoadVisitor {
         super(controller, monitor, successWriter, errorWriter);
     }
 
-    protected Object[] executeClientAction(RESTClient client, List<DynaBean> dynabeans) throws ConnectionException {
+    protected Object[] executeClientAction(CompositeRESTClient client, List<DynaBean> dynabeans) throws ConnectionException {
         return client.loadUpdates(dynabeans);
     }
 }
