@@ -29,8 +29,8 @@ package com.salesforce.dataloader.action;
 
 import com.salesforce.dataloader.action.progress.ILoaderProgress;
 import com.salesforce.dataloader.action.visitor.DAOLoadVisitor;
-import com.salesforce.dataloader.action.visitor.PartnerDeleteVisitor;
-import com.salesforce.dataloader.action.visitor.RESTDeleteVisitor;
+import com.salesforce.dataloader.action.visitor.partner.PartnerDeleteVisitor;
+import com.salesforce.dataloader.action.visitor.rest.RESTDeleteVisitor;
 import com.salesforce.dataloader.config.Config;
 import com.salesforce.dataloader.controller.Controller;
 import com.salesforce.dataloader.exception.DataAccessObjectException;
