@@ -34,25 +34,18 @@ import com.salesforce.dataloader.controller.Controller;
 import com.sforce.async.AsyncApiException;
 import com.sforce.ws.ConnectorConfig;
 
-public class BulkV2Client extends ClientBase<BulkV2Connection> {
+public class BulkV2Client extends RESTClient<BulkV2Connection> {
     private static Logger LOG = LogManager.getLogger(BulkV2Client.class);
-    private BulkV2Connection client;
-    private ConnectorConfig connectorConfig = null;
 
     public BulkV2Client(Controller controller) {
         super(controller, LOG);
-    }
-    
-    public BulkV2Connection getConnection() {
-        return client;
     }
     
     @Override
     protected boolean connectPostLogin(ConnectorConfig cc) {
         try {
             // Set up a connection object with the given config
-            this.client = new BulkV2Connection(cc, controller);
-
+            setConnection(new BulkV2Connection(cc, controller));
         } catch (AsyncApiException e) {
             logger.error(Messages.getMessage(getClass(), "loginError", cc.getAuthEndpoint(), e.getExceptionMessage()),
                     e);
@@ -62,17 +55,12 @@ public class BulkV2Client extends ClientBase<BulkV2Connection> {
         return true;
     }
 
-    public synchronized ConnectorConfig getConnectorConfig() {
-        this.connectorConfig = super.getConnectorConfig(); 
-        // override the restEndpoint value set in the superclass
-        String server = getSession().getServer();
-        if (server != null) {
-            this.connectorConfig.setRestEndpoint(server + getServicePath());
-        }
-        return this.connectorConfig;
-    }
-    
-    protected static String getServicePath() {
+    public static String getServicePath() {
         return  "/services/data/v" + getAPIVersionForTheSession() + "/jobs/";
+    }
+
+    @Override
+    public String getServiceURLPath() {
+        return getServicePath();
     }
 }
