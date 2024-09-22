@@ -27,13 +27,11 @@
 package com.salesforce.dataloader.client;
 
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.io.InputStream;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Map;
+
+import org.apache.http.HttpResponse;
 
 import com.salesforce.dataloader.exception.HttpClientTransportException;
 import com.sforce.async.AsyncApiException;
@@ -51,7 +49,8 @@ public interface HttpTransportInterface extends Transport {
 		PUT,
 		POST,
 		PATCH,
-		DELETE
+		DELETE,
+		GET
 	}
     OutputStream connect(String endpoint, HashMap<String, String> httpHeaders, boolean enableCompression,
     		HttpTransportInterface.SupportedHttpMethodType httpMethod) throws IOException;
@@ -59,6 +58,6 @@ public interface HttpTransportInterface extends Transport {
     void connect(String endpoint, HashMap<String, String> httpHeaders, boolean enableCompression,
     		HttpTransportInterface.SupportedHttpMethodType httpMethod, InputStream contentInputStream, String contentEncoding) throws IOException;
     
-    HttpURLConnection openHttpGetConnection(String urlStr, Map<String, String> headers) throws IOException;
-    InputStream httpGet(HttpURLConnection connection, String urlStr) throws IOException, AsyncApiException, HttpClientTransportException;
+    InputStream httpGet(String urlStr) throws IOException, AsyncApiException, HttpClientTransportException;
+    HttpResponse getHttpResponse();
 }
