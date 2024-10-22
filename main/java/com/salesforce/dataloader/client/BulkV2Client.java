@@ -25,7 +25,7 @@
  */
 package com.salesforce.dataloader.client;
 
-import org.apache.logging.log4j.LogManager;
+import com.salesforce.dataloader.util.DLLogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.salesforce.dataloader.action.visitor.bulk.BulkV2Connection;
@@ -35,7 +35,7 @@ import com.sforce.async.AsyncApiException;
 import com.sforce.ws.ConnectorConfig;
 
 public class BulkV2Client extends RESTClient<BulkV2Connection> {
-    private static Logger LOG = LogManager.getLogger(BulkV2Client.class);
+    private static Logger LOG = DLLogManager.getLogger(BulkV2Client.class);
 
     public BulkV2Client(Controller controller) {
         super(controller, LOG);
