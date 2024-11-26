@@ -26,7 +26,7 @@
 
 package com.salesforce.dataloader.action.visitor;
 
-import com.salesforce.dataloader.model.Row;
+import com.salesforce.dataloader.model.TableRow;
 
 
 /**
@@ -40,7 +40,7 @@ public class DAOSizeVisitor implements DAORowVisitor {
     private int numberOfRows = 0;
 
     @Override
-    public boolean visit(Row row) {
+    public boolean visit(TableRow row) {
         numberOfRows++;
         return true;
     }
