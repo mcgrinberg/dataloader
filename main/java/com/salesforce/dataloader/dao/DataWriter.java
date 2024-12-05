@@ -30,8 +30,7 @@ import java.util.List;
 
 import com.salesforce.dataloader.exception.DataAccessObjectException;
 import com.salesforce.dataloader.exception.DataAccessObjectInitializationException;
-import com.salesforce.dataloader.model.Row;
-import com.salesforce.dataloader.model.TableRow;
+import com.salesforce.dataloader.model.RowInterface;
 
 /**
  * Interface to be implemented for data writers -- data access objects that are used for writing rows of data.
@@ -54,17 +53,12 @@ public interface DataWriter extends DataAccessObject {
      * @return Any data columns generated as a result of writing
      * @throws DataAccessObjectException
      */
-    boolean writeRow(Row inputRow) throws DataAccessObjectException;
-    boolean writeTableRow(TableRow inputRow) throws DataAccessObjectException;
+    boolean writeRow(RowInterface inputRow) throws DataAccessObjectException;
 
     /**
      * @param inputRowList
      * @return List of data rows with generated data columns as a result of writing
      * @throws DataAccessObjectException
      */
-    boolean writeRowList(List<Row> inputRowList) throws DataAccessObjectException;
-    
-    public List<String> getColumnNamesFromRow(Row row) throws DataAccessObjectInitializationException;
-
-    public boolean writeTableRowList(List<TableRow> rows) throws DataAccessObjectException;
+    boolean writeRowList(List<? extends RowInterface> inputRowList) throws DataAccessObjectException;
 }
