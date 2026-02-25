@@ -332,7 +332,11 @@ public class LoginClient extends ClientBase<PartnerConnection> {
     }
     
     public static String getServicePath() {
-        return "/services/Soap/u/" + getAPIVersionForTheSession() + "/";
+        return getServicePath(getAPIVersionForTheSession());
+    }
+
+    static String getServicePath(String apiVersion) {
+        return "/services/Soap/u/" + apiVersion + "/";
     }
     
     public LimitInfo getAPILimitInfo() {
@@ -353,8 +357,9 @@ public class LoginClient extends ClientBase<PartnerConnection> {
             serverURL = appConfig.getAuthEndpointForCurrentEnv();
         }
         this.connectorConfig = getConnectorConfig();
-        this.connectorConfig.setAuthEndpoint(serverURL + getServicePath());
-        this.connectorConfig.setServiceEndpoint(serverURL + getServicePath());
+        String loginServicePath = getServicePath(ClientBase.getApiVersionForLogin(getAPIVersionForTheSession()));
+        this.connectorConfig.setAuthEndpoint(serverURL + loginServicePath);
+        this.connectorConfig.setServiceEndpoint(serverURL + loginServicePath);
         return this.connectorConfig;
     }
     

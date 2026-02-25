@@ -26,6 +26,7 @@
 package com.salesforce.dataloader;
 
 import com.salesforce.dataloader.client.BulkV1Client;
+import com.salesforce.dataloader.client.ClientBase;
 import com.salesforce.dataloader.client.PartnerClient;
 import com.salesforce.dataloader.config.AppConfig;
 import com.salesforce.dataloader.config.Messages;
@@ -293,7 +294,8 @@ abstract public class TestBase {
         if (!configEndpoint.equals("")) { //$NON-NLS-1$
             try {
                 PartnerClient.setAPIVersionForTheSession(apiVersionStr);
-                bindingConfig.setAuthEndpoint(configEndpoint + PartnerClient.getServicePath());
+                String loginVersion = ClientBase.getApiVersionForLogin(apiVersionStr);
+                bindingConfig.setAuthEndpoint(configEndpoint + "/services/Soap/u/" + loginVersion + "/");
                 bindingConfig.setServiceEndpoint(configEndpoint + PartnerClient.getServicePath()); // Partner SOAP service
                 bindingConfig.setRestEndpoint(configEndpoint + BulkV1Client.getServicePath());  // REST service: Bulk v1       
                 bindingConfig.setManualLogin(true);

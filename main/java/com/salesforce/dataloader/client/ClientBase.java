@@ -51,6 +51,11 @@ import com.sforce.ws.ConnectorConfig;
  */
 public abstract class ClientBase<ConnectionType> {
 
+    /** Minimum major API version where SOAP login is no longer supported (per Salesforce). */
+    static final int MIN_MAJOR_VERSION_WITHOUT_SOAP_LOGIN = 65;
+    /** API version to use for SOAP login when session version >= 65 (per product decision). */
+    static final String DEFAULT_LOGIN_API_VERSION = "64.0";
+
     private static String apiVersionForTheSession = getCurrentAPIVersionInWSC();
 
     protected final Logger logger;
@@ -229,7 +234,25 @@ public abstract class ClientBase<ConnectionType> {
         String[] connectURLArray = Connector.END_POINT.split("\\/");
         return connectURLArray[connectURLArray.length-1];
     }
-    
+
+    /**
+     * API version to use for the SOAP login request only.
+     * SOAP login is not supported in API versions >= 65; for those, returns 64.0.
+     * Other operations continue to use the session version unchanged.
+     * Package-private for unit testing.
+     */
+    public static String getApiVersionForLogin(String currentSessionVersion) {
+        if (currentSessionVersion == null || currentSessionVersion.isEmpty()) {
+            return currentSessionVersion;
+        }
+        int major = Integer.parseInt(currentSessionVersion.split("\\.")[0]);
+        return major >= MIN_MAJOR_VERSION_WITHOUT_SOAP_LOGIN ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
+    }
+
+    public static String getDefaultApiVersion() {
+        return DEFAULT_LOGIN_API_VERSION;
+    }
+
     public static String getPreviousAPIVersionInWSC() {
         String currentAPIVersion = getCurrentAPIVersionInWSC();
         String[] versionStrArray = currentAPIVersion.split("\\.");
