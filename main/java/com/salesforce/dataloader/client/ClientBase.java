@@ -239,7 +239,6 @@ public abstract class ClientBase<ConnectionType> {
      * API version to use for the SOAP login request only.
      * SOAP login is not supported in API versions >= 65; for those, returns 64.0.
      * Other operations continue to use the session version unchanged.
-     * Package-private for unit testing.
      */
     public static String getApiVersionForLogin(String currentSessionVersion) {
         if (currentSessionVersion == null || currentSessionVersion.isEmpty()) {
@@ -249,6 +248,7 @@ public abstract class ClientBase<ConnectionType> {
         return major >= MIN_MAJOR_VERSION_WITHOUT_SOAP_LOGIN ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
     }
 
+    /** Returns {@value #DEFAULT_LOGIN_API_VERSION}, the last API version that supports SOAP login. */
     public static String getDefaultApiVersion() {
         return DEFAULT_LOGIN_API_VERSION;
     }
