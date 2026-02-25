@@ -104,4 +104,5 @@ public class ClientBaseTest {
         String loginVersion = ClientBase.getApiVersionForLogin("63.0");
         assertEquals("/services/Soap/u/63.0/", LoginClient.getServicePath(loginVersion));
     }
+
 }
