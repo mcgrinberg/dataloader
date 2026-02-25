@@ -133,7 +133,8 @@ public class LoginClient extends ClientBase<PartnerConnection> {
         String origEndpoint = new String(appConfig.getAuthEndpointForCurrentEnv());
         try {
             dologin();
-            logger.debug("able to successfully invoke server APIs of version " + getAPIVersionForTheSession());
+            logger.info("Login succeeded using API " + getApiVersionForLogin(getAPIVersionForTheSession())
+                    + ", session API version for operations: " + getAPIVersionForTheSession());
         } catch (UnexpectedErrorFault fault) {
             // attempt login with previous API version
             if (fault.getExceptionCode() == ExceptionCode.UNSUPPORTED_API_VERSION
