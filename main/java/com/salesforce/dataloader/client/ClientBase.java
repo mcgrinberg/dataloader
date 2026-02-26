@@ -51,9 +51,9 @@ import com.sforce.ws.ConnectorConfig;
  */
 public abstract class ClientBase<ConnectionType> {
 
-    /** Minimum major API version where SOAP login is no longer supported (per Salesforce). */
-    static final int MIN_MAJOR_VERSION_WITHOUT_SOAP_LOGIN = 65;
-    /** API version to use for SOAP login when session version >= 65 (per product decision). */
+    /** Minimum API version where SOAP login is no longer supported (per Salesforce). */
+    static final double MIN_API_VERSION_WITHOUT_SOAP_LOGIN = 65.0;
+    /** API version to use for SOAP login when session version >= 65.0 (per product decision). */
     static final String DEFAULT_LOGIN_API_VERSION = "64.0";
 
     private static String apiVersionForTheSession = getCurrentAPIVersionInWSC();
@@ -246,8 +246,8 @@ public abstract class ClientBase<ConnectionType> {
         if (currentSessionVersion == null || currentSessionVersion.isEmpty()) {
             return currentSessionVersion;
         }
-        int major = Integer.parseInt(currentSessionVersion.split("\\.")[0]);
-        return major >= MIN_MAJOR_VERSION_WITHOUT_SOAP_LOGIN ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
+        double version = Double.parseDouble(currentSessionVersion);
+        return version >= MIN_API_VERSION_WITHOUT_SOAP_LOGIN ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
     }
 
     /** Returns {@value #DEFAULT_LOGIN_API_VERSION}, the last API version that supports SOAP login. */
