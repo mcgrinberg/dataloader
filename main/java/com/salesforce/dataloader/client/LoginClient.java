@@ -63,9 +63,9 @@ public class LoginClient extends ClientBase<PartnerConnection> {
     private static Logger LOG = DLLogManager.getLogger(LoginClient.class);
 
     /** Minimum API version where SOAP login is no longer supported (per Salesforce). */
-    static final double SOAP_LOGIN_REMOVED_IN_VERSION = 65.0;
+    private static final double SOAP_LOGIN_REMOVED_IN_VERSION = 65.0;
     /** API version to use for SOAP login when session version >= 65.0 (per product decision). */
-    static final String DEFAULT_LOGIN_API_VERSION = "64.0";
+    private static final String DEFAULT_LOGIN_API_VERSION = "64.0";
 
     private ConnectorConfig connectorConfig = null;
 
@@ -346,8 +346,13 @@ public class LoginClient extends ClientBase<PartnerConnection> {
         if (currentSessionVersion == null || currentSessionVersion.isEmpty()) {
             return currentSessionVersion;
         }
-        double version = Double.parseDouble(currentSessionVersion);
-        return version >= SOAP_LOGIN_REMOVED_IN_VERSION ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
+        try {
+            double version = Double.parseDouble(currentSessionVersion);
+            return version >= SOAP_LOGIN_REMOVED_IN_VERSION ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
+        } catch (NumberFormatException e) {
+            LOG.error("Invalid session API version for login: {}", currentSessionVersion, e);
+            throw new IllegalArgumentException("Invalid session API version: " + currentSessionVersion, e);
+        }
     }
 
     public static String getServicePath() {
