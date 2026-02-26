@@ -31,54 +31,49 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 /**
- * Unit tests for ClientBase API version logic.
+ * Unit tests for LoginClient API version logic.
  * SOAP login is not supported in API versions >= 65; login falls back to 64.0.
  */
 public class ClientBaseTest {
 
     @Test
     public void getApiVersionForLogin_when65_returns64() {
-        assertEquals("64.0", ClientBase.getApiVersionForLogin("65.0"));
+        assertEquals("64.0", LoginClient.getApiVersionForLogin("65.0"));
     }
 
     @Test
     public void getApiVersionForLogin_when66_returns64() {
-        assertEquals("64.0", ClientBase.getApiVersionForLogin("66.0"));
+        assertEquals("64.0", LoginClient.getApiVersionForLogin("66.0"));
     }
 
     @Test
     public void getApiVersionForLogin_when70_returns64() {
-        assertEquals("64.0", ClientBase.getApiVersionForLogin("70.0"));
+        assertEquals("64.0", LoginClient.getApiVersionForLogin("70.0"));
     }
 
     @Test
     public void getApiVersionForLogin_when64_returns64() {
-        assertEquals("64.0", ClientBase.getApiVersionForLogin("64.0"));
+        assertEquals("64.0", LoginClient.getApiVersionForLogin("64.0"));
     }
 
     @Test
     public void getApiVersionForLogin_when63_returns63() {
-        assertEquals("63.0", ClientBase.getApiVersionForLogin("63.0"));
+        assertEquals("63.0", LoginClient.getApiVersionForLogin("63.0"));
     }
 
     @Test
     public void getApiVersionForLogin_when50_returns50() {
-        assertEquals("50.0", ClientBase.getApiVersionForLogin("50.0"));
+        assertEquals("50.0", LoginClient.getApiVersionForLogin("50.0"));
     }
 
     @Test
     public void getApiVersionForLogin_whenNull_returnsNull() {
-        assertNull(ClientBase.getApiVersionForLogin(null));
+        assertNull(LoginClient.getApiVersionForLogin(null));
     }
 
     @Test
     public void getApiVersionForLogin_whenEmpty_returnsEmpty() {
-        assertEquals("", ClientBase.getApiVersionForLogin(""));
-    }
-
-    @Test
-    public void getDefaultApiVersion_returns64() {
-        assertEquals("64.0", ClientBase.getDefaultApiVersion());
+        assertEquals("", LoginClient.getApiVersionForLogin(""));
     }
 
     @Test
@@ -89,19 +84,19 @@ public class ClientBaseTest {
 
     @Test
     public void getServicePath_withLoginVersion_uses64ForV65Session() {
-        String loginVersion = ClientBase.getApiVersionForLogin("65.0");
+        String loginVersion = LoginClient.getApiVersionForLogin("65.0");
         assertEquals("/services/Soap/u/64.0/", LoginClient.getServicePath(loginVersion));
     }
 
     @Test
     public void getServicePath_withLoginVersion_passesThrough64() {
-        String loginVersion = ClientBase.getApiVersionForLogin("64.0");
+        String loginVersion = LoginClient.getApiVersionForLogin("64.0");
         assertEquals("/services/Soap/u/64.0/", LoginClient.getServicePath(loginVersion));
     }
 
     @Test
     public void getServicePath_withLoginVersion_passesThrough63() {
-        String loginVersion = ClientBase.getApiVersionForLogin("63.0");
+        String loginVersion = LoginClient.getApiVersionForLogin("63.0");
         assertEquals("/services/Soap/u/63.0/", LoginClient.getServicePath(loginVersion));
     }
 

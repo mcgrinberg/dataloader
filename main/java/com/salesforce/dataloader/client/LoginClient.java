@@ -62,6 +62,11 @@ public class LoginClient extends ClientBase<PartnerConnection> {
 
     private static Logger LOG = DLLogManager.getLogger(LoginClient.class);
 
+    /** Minimum API version where SOAP login is no longer supported (per Salesforce). */
+    static final double SOAP_LOGIN_REMOVED_IN_VERSION = 65.0;
+    /** API version to use for SOAP login when session version >= 65.0 (per product decision). */
+    static final String DEFAULT_LOGIN_API_VERSION = "64.0";
+
     private ConnectorConfig connectorConfig = null;
 
     private LoginClient(Controller controller) {
@@ -332,11 +337,25 @@ public class LoginClient extends ClientBase<PartnerConnection> {
         return cc;
     }
     
+    /**
+     * API version to use for the SOAP login request only.
+     * SOAP login is not supported in API versions >= 65; for those, returns 64.0.
+     * Other operations continue to use the session version unchanged.
+     */
+    public static String getApiVersionForLogin(String currentSessionVersion) {
+        if (currentSessionVersion == null || currentSessionVersion.isEmpty()) {
+            return currentSessionVersion;
+        }
+        double version = Double.parseDouble(currentSessionVersion);
+        return version >= SOAP_LOGIN_REMOVED_IN_VERSION ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
+    }
+
+
     public static String getServicePath() {
         return getServicePath(getAPIVersionForTheSession());
     }
 
-    static String getServicePath(String apiVersion) {
+    public static String getServicePath(String apiVersion) {
         return "/services/Soap/u/" + apiVersion + "/";
     }
     
@@ -358,7 +377,7 @@ public class LoginClient extends ClientBase<PartnerConnection> {
             serverURL = appConfig.getAuthEndpointForCurrentEnv();
         }
         this.connectorConfig = getConnectorConfig();
-        String loginServicePath = getServicePath(ClientBase.getApiVersionForLogin(getAPIVersionForTheSession()));
+        String loginServicePath = getServicePath(getApiVersionForLogin(getAPIVersionForTheSession()));
         this.connectorConfig.setAuthEndpoint(serverURL + loginServicePath);
         this.connectorConfig.setServiceEndpoint(serverURL + loginServicePath);
         return this.connectorConfig;
