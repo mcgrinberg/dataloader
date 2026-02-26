@@ -350,7 +350,6 @@ public class LoginClient extends ClientBase<PartnerConnection> {
         return version >= SOAP_LOGIN_REMOVED_IN_VERSION ? DEFAULT_LOGIN_API_VERSION : currentSessionVersion;
     }
 
-
     public static String getServicePath() {
         return getServicePath(getAPIVersionForTheSession());
     }

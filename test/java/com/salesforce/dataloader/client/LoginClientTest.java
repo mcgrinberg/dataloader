@@ -34,7 +34,7 @@ import static org.junit.Assert.assertNull;
  * Unit tests for LoginClient API version logic.
  * SOAP login is not supported in API versions >= 65; login falls back to 64.0.
  */
-public class ClientBaseTest {
+public class LoginClientTest {
 
     @Test
     public void getApiVersionForLogin_when65_returns64() {
