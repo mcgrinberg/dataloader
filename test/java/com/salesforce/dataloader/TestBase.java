@@ -295,8 +295,9 @@ abstract public class TestBase {
             try {
                 PartnerClient.setAPIVersionForTheSession(apiVersionStr);
                 String loginVersion = LoginClient.getApiVersionForLogin(apiVersionStr);
-                bindingConfig.setAuthEndpoint(configEndpoint + LoginClient.getServicePath(loginVersion));
-                bindingConfig.setServiceEndpoint(configEndpoint + PartnerClient.getServicePath()); // Partner SOAP service
+                String loginServicePath = LoginClient.getServicePath(loginVersion);
+                bindingConfig.setAuthEndpoint(configEndpoint + loginServicePath);
+                bindingConfig.setServiceEndpoint(configEndpoint + loginServicePath);
                 bindingConfig.setRestEndpoint(configEndpoint + BulkV1Client.getServicePath());  // REST service: Bulk v1       
                 bindingConfig.setManualLogin(true);
                 // set long timeout for tests with larger data sets
